@@ -20,4 +20,10 @@
     .menu-btn { display: block; }
     .nav-links { display: none; position: absolute; top: 70px; left: 0; right: 0; flex-direction: column; background: var(--paper); padding: 20px; border-bottom: 3px solid var(--blue); }
     .nav-links.open { display: flex; }
-  }
+  }.btn { padding: 12px 28px; background: var(--blue); color: #fff; border: 0; border-radius: 999px; font: inherit; font-size: 1.1rem; cursor: pointer; }
+
+  .hero { padding: 90px 0 110px; text-align: center; background: #eaf0fc; border-bottom: 3px solid var(--blue); }
+  .hero h1 { font-family: "Caveat Brush", cursive; font-weight: 400; font-size: clamp(3.5rem, 12vw, 6rem); }
+  .hero p { font-size: 1.3rem; max-width: 460px; margin: 10px auto 24px; }
+  #hero-search { display: flex; gap: 10px; max-width: 520px; margin: 0 auto; }
+  #hero-search input { flex: 1; padding: 14px 20px; font: inherit; font-size: 1.1rem; border: 3px solid var(--blue); border-radius: 999px; color: var(--blue); background: #fff; outline: none; }
