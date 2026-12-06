@@ -1,3 +1,4 @@
+
 from fastapi import APIRouter, HTTPException
 
 router = APIRouter(
@@ -6,6 +7,7 @@ router = APIRouter(
 )
 
 
+# Coastal Wilayas of Algeria
 coastal_wilayas = [
     {
         "id": 1,
@@ -108,26 +110,40 @@ coastal_wilayas = [
 ]
 
 
+fishing_areas = []
+
+
+# 1. Get all coastal wilayas
 @router.get("/wilayas")
 def get_coastal_wilayas():
     return coastal_wilayas
 
 
+# 2. Search for a wilaya by English or Arabic name
 @router.get("/wilayas/search")
 def search_wilaya(name: str):
-    results = []
 
-    for wilaya in coastal_wilayas:
-        if (name.lower() in wilaya["name"].lower()
-                or name in wilaya["name_ar"]):
-            results.append(wilaya)
+    name = name.strip().casefold()
+
+    if not name:
+        raise HTTPException(
+            status_code=400,
+            detail="Please enter a wilaya name"
+        )
+
+    results = [
+        wilaya for wilaya in coastal_wilayas
+        if name in wilaya["name"].casefold()
+        or name in wilaya["name_ar"]
+    ]
 
     return results
 
 
-
+# 3. Get one wilaya by ID
 @router.get("/wilayas/{wilaya_id}")
 def get_wilaya(wilaya_id: int):
+
     for wilaya in coastal_wilayas:
         if wilaya["id"] == wilaya_id:
             return wilaya
@@ -138,31 +154,8 @@ def get_wilaya(wilaya_id: int):
     )
 
 
-fishing_areas = [
-    {
-        "id": 1,
-        "name": "Bejaia Beach",
-        "wilaya_id": 3,
-        "latitude": 36.75,
-        "longitude": 5.06
-    },
-    {
-        "id": 2,
-        "name": "Tichy Beach",
-        "wilaya_id": 3,
-        "latitude": 36.67,
-        "longitude": 5.16
-    },
-    {
-        "id": 3,
-        "name": "Oran Beach",
-        "wilaya_id": 2,
-        "latitude": 35.72,
-        "longitude": -0.65
-    }
-]
-
-@router.get("/wilayas/{wilaya_id}/areas")
+# 4. Get fishing locations belonging to one wilaya
+@router.get("/wilayas/{wilaya_id}/fishing-areas")
 def get_fishing_areas(wilaya_id: int):
 
     wilaya_exists = any(
@@ -176,24 +169,15 @@ def get_fishing_areas(wilaya_id: int):
             detail="Wilaya not found"
         )
 
-    result = []
-
-    for area in fishing_areas:
-        if area["wilaya_id"] == wilaya_id:
-            result.append(area)
-
-    return result
-
-@router.get("/areas/search")
-def search_fishing_area(name: str):
-    results = []
-
-    for area in fishing_areas:
-        if name.lower() in area["name"].lower():
-            results.append(area)
+    results = [
+        area for area in fishing_areas
+        if area["wilaya_id"] == wilaya_id
+    ]
 
     return results
 
-@router.get("/areas")
+
+# 5. Get all fishing locations
+@router.get("/fishing-areas")
 def get_all_fishing_areas():
     return fishing_areas
