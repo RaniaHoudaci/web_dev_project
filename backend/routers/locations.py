@@ -11,7 +11,7 @@ router = APIRouter(
 coastal_wilayas = [
     {
         "id": 1,
-        "name": "Algiers",
+        "name": "Alger",
         "name_ar": "الجزائر",
         "latitude": 36.7538,
         "longitude": 3.0588
