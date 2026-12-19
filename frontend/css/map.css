@@ -1,0 +1,71 @@
+
+/* HEADER */
+#site-header {
+    position: relative;
+    z-index: 2000;
+}
+
+.navbar {
+    position: relative;
+}
+
+/* MAP PAGE */
+.map-page {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 40px 25px 60px;
+    background: var(--paper);
+}
+
+/* MAP HEADING */
+.map-heading {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.map-heading h1 {
+    font-family: "Caveat Brush", cursive;
+    font-weight: 400;
+    font-size: clamp(3rem, 5vw, 4rem);
+    color: var(--blue);
+    margin-bottom: 10px;
+}
+
+.map-heading p {
+    font-family: "Patrick Hand", sans-serif;
+    font-size: 1.3rem;
+    color: var(--blue);
+    margin-bottom: 20px;
+}
+
+/* LEAFLET MAP */
+#map {
+    width: 100%;
+    height: 490px;
+    border: 3px solid var(--blue);
+    border-radius: 14px;
+    overflow: hidden;
+    position: relative;
+    z-index: 1;
+}
+
+/* RESPONSIVE DESIGN */
+@media (max-width: 768px) {
+
+    .map-page {
+        padding: 30px 12px 40px;
+    }
+
+    .map-heading h1 {
+        font-size: 2.5rem;
+    }
+
+    .map-heading p {
+        font-size: 1.1rem;
+    }
+
+    #map {
+        height: 370px;
+        border-radius: 10px;
+    }
+}
