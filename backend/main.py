@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 from routers import locations
-#from routers import weather
+from routers import weather
 
 from fastapi import Depends
 from sqlalchemy import text
@@ -18,7 +18,7 @@ app = FastAPI(
 # Register Locations Router
 app.include_router(locations.router)
 
-#app.include_router(weather.router)
+app.include_router(weather.router)
 
 
 @app.get("/")
