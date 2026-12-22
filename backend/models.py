@@ -36,7 +36,7 @@ class MarineZone(Base):
     id = Column(Integer, primary_key=True, index=True, autoincrement=True)
     name = Column(String(150), nullable=False)
     zone_type = Column(
-        Enum("beach", "port", "rocky_coast", "bay", name="zone_type_enum"),
+        Enum("beach", "port", "rocky", "open_sea","bay", name="zone_type_enum"),
         nullable=False,
     )
     latitude = Column(DECIMAL(10, 7), nullable=False)
