@@ -3,26 +3,101 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>SeaFinder</title>
+  <title>SeaFinder – Fishing spots in Algeria</title>
+  <meta name="description" content="Pick an Algerian beach and see if the sea is good for fishing today.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=Patrick+Hand&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
+<body class="framed">
+
+  <!-- Navbar is added by js/main.js -->
   <header id="site-header"></header>
 
   <main>
+    <!-- HERO -->
     <section class="hero">
-        <div class="container">
-          <h1>SeaFinder</h1>
-          <p>Pick an Algerian beach. We’ll tell you if the sea is on your side today.</p>
-          <form id="hero-search">
-            <input type="text" id="beach-input" placeholder="Type a beach, for example Tipaza">
-            <button class="btn" type="submit">Go</button>
-          </form>
+      <div class="sun">
+        <svg viewBox="0 0 140 140" aria-hidden="true">
+          <g class="spin">
+        <path d="M113.7 64.7 L136.0 70.0 L113.7 75.3 Z" fill="#2f4fa8"/>
+        <path d="M110.7 86.8 L123.6 92.2" stroke="#2f4fa8" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M104.6 97.2 L116.7 116.7 L97.2 104.6 Z" fill="#2f4fa8"/>
+        <path d="M86.8 110.7 L92.2 123.6" stroke="#2f4fa8" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M75.3 113.7 L70.0 136.0 L64.7 113.7 Z" fill="#2f4fa8"/>
+        <path d="M53.2 110.7 L47.8 123.6" stroke="#2f4fa8" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M42.8 104.6 L23.3 116.7 L35.4 97.2 Z" fill="#2f4fa8"/>
+        <path d="M29.3 86.8 L16.4 92.2" stroke="#2f4fa8" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M26.3 75.3 L4.0 70.0 L26.3 64.7 Z" fill="#2f4fa8"/>
+        <path d="M29.3 53.2 L16.4 47.8" stroke="#2f4fa8" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M35.4 42.8 L23.3 23.3 L42.8 35.4 Z" fill="#2f4fa8"/>
+        <path d="M53.2 29.3 L47.8 16.4" stroke="#2f4fa8" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M64.7 26.3 L70.0 4.0 L75.3 26.3 Z" fill="#2f4fa8"/>
+        <path d="M86.8 29.3 L92.2 16.4" stroke="#2f4fa8" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M97.2 35.4 L116.7 23.3 L104.6 42.8 Z" fill="#2f4fa8"/>
+        <path d="M110.7 53.2 L123.6 47.8" stroke="#2f4fa8" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="70" cy="70" r="34" fill="#2f4fa8"/>
+          </g>
+        </svg>
+      </div>
+
+      <div class="container hero-text">
+        <h1>SeaFinder</h1>
+        <p>Pick an Algerian beach. We’ll tell you if the sea is on your side today.</p>
+        <form id="hero-search">
+          <input type="text" id="beach-input" placeholder="Type a beach, for example Tipaza" aria-label="Beach name">
+          <button class="btn" type="submit">Go</button>
+        </form>
+        <div class="chips">
+          <a class="chip" href="dashboard.html?search=Tipaza">Tipaza</a>
+          <a class="chip" href="dashboard.html?search=Oran">Oran</a>
+          <a class="chip" href="dashboard.html?search=Annaba">Annaba</a>
+          <a class="chip" href="dashboard.html?search=B%C3%A9ja%C3%AFa">Béjaïa</a>
         </div>
-      </section>
+      </div>
+
+      <div class="sea" aria-hidden="true">
+        <div class="row a"></div>
+        <div class="row b"></div>
+        <div class="row a"></div>
+        <div class="row b"></div>
+        <div class="big-wave w1"><svg viewBox="0 0 320 170" aria-hidden="true"><path d="M4 160C50 150 85 125 112 88C135 56 165 30 205 28C240 27 262 50 256 78C252 62 238 54 220 57C196 61 182 82 190 106C198 130 250 148 316 156Z" fill="#fbfaf4" stroke="#2f4fa8" stroke-width="2.4" stroke-linejoin="round"/><g fill="none" stroke="#2f4fa8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M192 62C170 64 150 82 148 104C146 124 165 138 190 140C172 128 168 108 176 90C181 78 188 68 198 64"/><path d="M118 98C132 86 146 76 160 70M108 112C126 98 142 88 158 84M100 126C122 110 140 102 160 100M92 138C120 122 140 116 168 118M130 84C140 72 150 64 162 58"/><path d="M20 164C60 158 90 166 130 160M150 166C190 160 230 168 290 162"/></g><g fill="#2f4fa8"><circle cx="262" cy="40" r="3"/><circle cx="273" cy="54" r="2.4"/><circle cx="246" cy="20" r="2"/><circle cx="282" cy="34" r="2"/></g></svg></div>
+        <div class="big-wave w2"><svg viewBox="0 0 320 170" aria-hidden="true"><path d="M4 160C50 150 85 125 112 88C135 56 165 30 205 28C240 27 262 50 256 78C252 62 238 54 220 57C196 61 182 82 190 106C198 130 250 148 316 156Z" fill="#fbfaf4" stroke="#2f4fa8" stroke-width="2.4" stroke-linejoin="round"/><g fill="none" stroke="#2f4fa8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M192 62C170 64 150 82 148 104C146 124 165 138 190 140C172 128 168 108 176 90C181 78 188 68 198 64"/><path d="M118 98C132 86 146 76 160 70M108 112C126 98 142 88 158 84M100 126C122 110 140 102 160 100M92 138C120 122 140 116 168 118M130 84C140 72 150 64 162 58"/><path d="M20 164C60 158 90 166 130 160M150 166C190 160 230 168 290 162"/></g><g fill="#2f4fa8"><circle cx="262" cy="40" r="3"/><circle cx="273" cy="54" r="2.4"/><circle cx="246" cy="20" r="2"/><circle cx="282" cy="34" r="2"/></g></svg></div>
+        <div class="sand"></div>
+      </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section class="section" id="about">
+      <div class="container">
+        <h2>What is SeaFinder?</h2>
+        <p class="lead">SeaFinder helps anglers on the Algerian coast. Choose a beach and you get one simple answer: is it a good day to fish? You also see the weather, the sea and the fish you can catch there.</p>
+
+        <div class="cards">
+          <a class="card" href="map.html"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg><h3>Find your beach</h3><p>Type the name of a beach, or choose one on the map of the Algerian coast.</p></a>
+          <a class="card" href="#top"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><h3>Check the weather</h3><p>See the temperature, the wind and the humidity right now.</p></a>
+          <a class="card" href="#top"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 10c2.5-3 5-3 7.5 0s5 3 7.5 0 3-2 5-2"/><path d="M2 16c2.5-3 5-3 7.5 0s5 3 7.5 0 3-2 5-2"/></svg><h3>Read the sea</h3><p>Wave height and sea temperature, so you know if it is safe to go.</p></a>
+          <a class="card" href="fishing.html"><svg class="icon" viewBox="0 0 40 24" aria-hidden="true"><path d="M4 12C10 3 24 3 30 12C24 21 10 21 4 12Z"/><path d="M30 12L38 5V19Z"/><circle cx="11" cy="10.5" r="1"/></svg><h3>Know your fish</h3><p>Learn which species live near each beach and the best time to catch them.</p></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section class="section alt">
+      <div class="container">
+        <h2>How it works</h2>
+        <ol class="steps">
+          <li><span class="num">1</span><div><h3>Choose a beach</h3><p>Type a name above, or pick a spot on the map.</p></div></li>
+          <li><span class="num">2</span><div><h3>Get the verdict</h3><p>Green, orange or red: you see at once if the day is good for fishing.</p></div></li>
+          <li><span class="num">3</span><div><h3>Read the details</h3><p>Check the weather, the waves and the fish before you leave home.</p></div></li>
+        </ol>
+        <a class="btn" href="#top" id="back-top">Choose a beach</a>
+      </div>
+    </section>
   </main>
 
+  <!-- Footer is added by js/main.js -->
   <footer id="site-footer"></footer>
 
   <script src="js/main.js"></script>
