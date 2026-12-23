@@ -67,3 +67,46 @@ def get_weather(
         "windDirectionDegrees": degrees,
         "weatherCode": current.get("weather_code"),
     }
+
+
+# ---------- Weather by place name (uses the locations in the database) ----------
+from fastapi import Depends
+from sqlalchemy.orm import Session
+from database import get_db
+import models
+
+
+# Example: /api/weather/by-name?name=Tipaza
+@router.get("/by-name")
+def get_weather_by_name(
+    name: str = Query(..., min_length=1, description="Beach, marine zone or wilaya name"),
+    db: Session = Depends(get_db),
+):
+    name = name.strip()
+
+    # 1. Look for a marine zone (beach) with this name
+    zone = db.query(models.MarineZone).filter(
+        models.MarineZone.name.ilike(f"%{name}%")
+    ).first()
+
+    # 2. If there is none, look for a wilaya and take its first marine zone
+    if not zone:
+        wilaya = db.query(models.Wilaya).filter(
+            (models.Wilaya.name_en.ilike(f"%{name}%")) |
+            (models.Wilaya.name_ar.ilike(f"%{name}%")) |
+            (models.Wilaya.name_fr.ilike(f"%{name}%"))
+        ).first()
+        if wilaya:
+            zone = db.query(models.MarineZone).filter(
+                models.MarineZone.wilaya_id == wilaya.id
+            ).first()
+
+    if not zone:
+        raise HTTPException(
+            status_code=404,
+            detail="Place not found. Try a coastal wilaya or beach name."
+        )
+
+    weather = get_weather(float(zone.latitude), float(zone.longitude))
+    weather["place"] = zone.name
+    return weather
