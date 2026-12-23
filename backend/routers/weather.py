@@ -110,3 +110,45 @@ def get_weather_by_name(
     weather = get_weather(float(zone.latitude), float(zone.longitude))
     weather["place"] = zone.name
     return weather
+
+
+# ---------- Weather by zone id (reads and updates the weather_cache table) ----------
+# Example: /api/weather/zone/1
+@router.get("/zone/{zone_id}")
+def get_weather_by_zone(zone_id: int, db: Session = Depends(get_db)):
+    zone = db.query(models.MarineZone).filter(
+        models.MarineZone.id == zone_id
+    ).first()
+
+    if not zone:
+        raise HTTPException(status_code=404, detail="Zone not found")
+
+    cached = db.query(models.WeatherCache).filter(
+        models.WeatherCache.zone_id == zone_id
+    ).first()
+
+    try:
+        weather = get_weather(float(zone.latitude), float(zone.longitude))
+    except HTTPException:
+        # The weather service is down: use the saved values if we have them
+        if cached:
+            return {
+                "place": zone.name,
+                "zone_id": zone_id,
+                "temperature": float(cached.temp),
+                "windSpeed": float(cached.wind_speed),
+                "source": "cache",
+                "updatedAt": str(cached.updated_at),
+            }
+        raise
+
+    # Save only temperature and wind speed, on the existing row of this zone
+    if cached and weather["temperature"] is not None and weather["windSpeed"] is not None:
+        cached.temp = round(weather["temperature"], 1)
+        cached.wind_speed = round(weather["windSpeed"], 2)
+        db.commit()
+
+    weather["place"] = zone.name
+    weather["zone_id"] = zone_id
+    weather["source"] = "live"
+    return weather
