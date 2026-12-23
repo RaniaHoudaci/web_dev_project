@@ -1,16 +1,19 @@
-// 1. Create the map
 
+// Create the map
 const map = L.map("map").setView([36.50, 3.0], 7);
 
-// 2. Add OpenStreetMap
+map.attributionControl.setPrefix(false);
 
+// 2. Add OpenStreetMap
 L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
     attribution: '&copy; OpenStreetMap contributors',
     maxZoom: 19
 }).addTo(map);
 
+
+// Normalize wilaya names
 function normalizeWilayaName(name) {
-    const normalized = name.trim().toUpperCase();
+    const normalized = String(name || "").trim().toUpperCase();
 
     if (normalized === "ALGIERS") {
         return "ALGER";
@@ -20,15 +23,43 @@ function normalizeWilayaName(name) {
 }
 
 
+// Store all fishing markers
 let fishingMarkers = [];
 
+
+// Remove previous fishing markers
+function clearFishingMarkers() {
+    fishingMarkers.forEach(marker => {
+        map.removeLayer(marker);
+    });
+
+    fishingMarkers = [];
+}
+
+
+// Display fishing areas on the map
+function addFishingMarkers(areas) {
+    areas.forEach(area => {
+        const marker = L.marker([
+            area.latitude,
+            area.longitude
+        ]).addTo(map);
+
+        marker.bindPopup(`
+            <strong>${area.name}</strong><br>
+            Type: ${area.zone_type}
+        `);
+
+        fishingMarkers.push(marker);
+    });
+}
+
+
+// Show fishing areas of selected wilaya
 function showFishingAreas(wilayaId) {
 
-    // Remove previous markers
-    fishingMarkers.forEach(marker => map.removeLayer(marker));
-    fishingMarkers = [];
+    clearFishingMarkers();
 
-    // Fetch fishing areas of selected wilaya
     fetch(`http://127.0.0.1:8000/api/locations/wilayas/${wilayaId}/fishing-areas`)
         .then(response => {
             if (!response.ok) {
@@ -38,24 +69,9 @@ function showFishingAreas(wilayaId) {
             return response.json();
         })
         .then(areas => {
-
             console.log("Fishing areas for wilaya:", areas);
 
-            areas.forEach(area => {
-
-                const marker = L.marker([
-                    area.latitude,
-                    area.longitude
-                ]).addTo(map);
-
-                marker.bindPopup(`
-                    <strong>${area.name}</strong><br>
-                    Type: ${area.zone_type}
-                `);
-
-                fishingMarkers.push(marker);
-            });
-
+            addFishingMarkers(areas);
         })
         .catch(error => {
             console.error("Fishing areas error:", error);
@@ -63,9 +79,9 @@ function showFishingAreas(wilayaId) {
 }
 
 
-// 3. Fetch coastal wilayas from FastAPI
-
+//  Fetch coastal wilayas from FastAPI
 fetch("http://127.0.0.1:8000/api/locations/wilayas")
+
     .then(response => {
         if (!response.ok) {
             throw new Error("Could not fetch wilayas from API");
@@ -86,11 +102,10 @@ fetch("http://127.0.0.1:8000/api/locations/wilayas")
         );
 
 
-        // 4. Load GeoJSON data
-
+        //  Load GeoJSON data
         return fetch("assets/wilayas.geojson")
-            .then(response => {
 
+            .then(response => {
                 if (!response.ok) {
                     throw new Error("Could not load GeoJSON file");
                 }
@@ -99,7 +114,7 @@ fetch("http://127.0.0.1:8000/api/locations/wilayas")
             })
 
             .then(data => {
-            
+
                 // Select coastal wilayas using API names
                 const coastalFeatures = data.features.filter(feature =>
                     wilayaNames.has(
@@ -107,15 +122,16 @@ fetch("http://127.0.0.1:8000/api/locations/wilayas")
                     )
                 );
 
-
                 console.log(
                     "Coastal wilayas found:",
                     coastalFeatures.length
                 );
 
 
-                // 5. Draw coastal wilayas
-                const coastalLayer = L.geoJSON(coastalFeatures, {
+                //  Draw coastal wilayas
+                let coastalLayer;
+
+                coastalLayer = L.geoJSON(coastalFeatures, {
 
                     style: {
                         color: "#2f4fa8",
@@ -124,56 +140,55 @@ fetch("http://127.0.0.1:8000/api/locations/wilayas")
                         fillOpacity: 0.25
                     },
 
-                                    
-                onEachFeature: (feature, layer) => {
+                    onEachFeature: (feature, layer) => {
 
-                    const wilaya = wilayas.find(item =>
-                        normalizeWilayaName(item.name_en) ===
-                        normalizeWilayaName(feature.properties.nam)
-                    );
-
-                    if (wilaya) {
-
-                        // Show wilaya name on hover
-                        layer.bindTooltip(
-                            `${wilaya.name_en} - ${wilaya.name_ar}`,
-                            {
-                                sticky: true,
-                                direction: "top"
-                            }
+                        const wilaya = wilayas.find(item =>
+                            normalizeWilayaName(item.name_en) ===
+                            normalizeWilayaName(feature.properties.nam)
                         );
 
-                        // Highlight on mouse hover
-                        layer.on("mouseover", function () {
+                        if (wilaya) {
 
-                            this.setStyle({
-                                color: "#142B49",
-                                weight: 4,
-                                fillColor: "#C5A15B",
-                                fillOpacity: 0.55
+                            // Show wilaya name on hover
+                            layer.bindTooltip(
+                                `${wilaya.name_en} - ${wilaya.name_ar}`,
+                                {
+                                    sticky: true,
+                                    direction: "top"
+                                }
+                            );
+
+
+                            // Highlight on mouse hover
+                            layer.on("mouseover", function () {
+                                this.setStyle({
+                                    color: "#142B49",
+                                    weight: 4,
+                                    fillColor: "#C5A15B",
+                                    fillOpacity: 0.55
+                                });
+
+                                this.bringToFront();
                             });
 
-                            this.bringToFront();
-                        });
 
-                        // Restore original style
-                        layer.on("mouseout", function () {
-                            coastalLayer.resetStyle(this);
-                        });
-
-                        // Zoom to wilaya on click
-                        layer.on("click", function () {
-
-                            map.fitBounds(this.getBounds(), {
-                                padding: [30, 30]
+                            // Restore original style
+                            layer.on("mouseout", function () {
+                                coastalLayer.resetStyle(this);
                             });
 
-                            showFishingAreas(wilaya.id);
-                        });
+
+                            // Zoom to wilaya on click
+                            layer.on("click", function () {
+
+                                map.fitBounds(this.getBounds(), {
+                                    padding: [30, 30]
+                                });
+
+                                showFishingAreas(wilaya.id);
+                            });
+                        }
                     }
-                    
-                }
-
 
                 }).addTo(map);
 
@@ -183,13 +198,13 @@ fetch("http://127.0.0.1:8000/api/locations/wilayas")
                     coastalFeatures.length
                 );
 
-                // 6. Fetch fishing locations from database
+
+                //  Fetch all fishing locations from database
                 return fetch(
                     "http://127.0.0.1:8000/api/locations/fishing-areas"
                 )
 
                     .then(response => {
-
                         if (!response.ok) {
                             throw new Error(
                                 "Could not fetch fishing areas from API"
@@ -207,33 +222,12 @@ fetch("http://127.0.0.1:8000/api/locations/wilayas")
                         );
 
 
-                    
-                        // 7. Display fishing locations on map
-                        areas.forEach(area => {
-
-                            const marker = L.marker([
-                                area.latitude,
-                                area.longitude
-                            ]).addTo(map);
-
-
-                            marker.bindPopup(`
-                                <strong>${area.name}</strong><br>
-                                Type: ${area.zone_type}
-                            `);
-
-                        });
-
+                        //  Display fishing locations on map
+                        addFishingMarkers(areas);
                     });
-
             });
-
     })
 
     .catch(error => {
-
         console.error("Map data error:", error);
-
     });
-
-
