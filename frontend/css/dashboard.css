@@ -1,0 +1,103 @@
+
+.dash-hero {
+  position: relative;
+  overflow: hidden;
+  padding: 50px 0 40px;
+  background: var(--paper);
+}
+
+.dash-hero-inner {
+  position: relative;
+  z-index: 2;
+}
+
+.back-chip {
+  margin-bottom: 14px;
+}
+
+.dash-hero h1 {
+  font-size: clamp(2.8rem, 8vw, 4.4rem);
+  color: var(--blue-dark);
+}
+
+.dash-subtitle {
+  font-size: 1.25rem;
+  color: var(--blue);
+  margin-top: 4px;
+}
+
+.dash-main {
+  padding: 46px 0;
+}
+
+.status-banner {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  color: #fff;
+  background: var(--good);
+  margin-bottom: 26px;
+}
+
+.status-icon {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 2.5px solid #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.status-banner h2 {
+  font-size: clamp(1.8rem, 4vw, 2.4rem);
+  margin-bottom: 2px;
+}
+
+.status-banner p {
+  font-size: 1.15rem;
+  opacity: 0.95;
+}
+
+.weather-grid {
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+}
+
+.metric-label {
+  display: block;
+  font-size: 0.9rem;
+  letter-spacing: 0.08em;
+  opacity: 0.8;
+}
+
+.weather-grid h3 {
+  font-size: 2.2rem;
+  margin-top: 6px;
+}
+
+.dash-species {
+  background: var(--sand);
+  border-top: 3px solid var(--blue);
+  padding: 46px 0 60px;
+}
+
+.species-chips {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+@media (max-width: 760px) {
+  .dash-hero {
+    padding: 36px 0 28px;
+  }
+  .status-banner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
