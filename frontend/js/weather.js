@@ -24,9 +24,8 @@ const hours = [
 
 const temperatureCanvas =
     document.getElementById("temperatureChart");
-
-new Chart(temperatureCanvas, {
-
+let temperatureChart;
+temperatureChart = new Chart(temperatureCanvas, {
     type: "line",
 
     data: {
@@ -35,7 +34,7 @@ new Chart(temperatureCanvas, {
         datasets: [{
             label: "Temperature (°C)",
 
-            data: [15.7],
+            data: [],
 
             borderColor: "#2f4fa8",
             backgroundColor: "rgba(47, 79, 168, 0.15)",
@@ -63,19 +62,15 @@ new Chart(temperatureCanvas, {
 
         scales: {
             y: {
-               
-               min: 0,
-               max: 20,
-
-                ticks: {
-                    stepSize: 2
-                },
-
-                title: {
-                    display: true,
-                    text: "Temperature (°C)"
-                }
-            },
+               beginAtZero: false,
+               ticks: {
+               precision: 1
+               },
+               title: {
+               display: true,
+               text: "Temperature (°C)"
+           }
+},
 
             x: {
                 grid: {
@@ -94,8 +89,7 @@ new Chart(temperatureCanvas, {
 const waveCanvas =
     document.getElementById("waveChart");
 
-new Chart(waveCanvas, {
-
+let waveChart = new Chart(waveCanvas, {
     type: "bar",
 
     data: {
@@ -151,36 +145,59 @@ new Chart(waveCanvas, {
 // FETCH REAL MARINE DATA
 // ==================================
 
-
 async function getMarineData() {
-    console.log("MARINE FUNCTION STARTED");
     try {
         const response = await fetch(
-            `${API_URL}/api/marine/conditions?latitude=36.791664&longitude=2.4583435`
+            "https://marine-api.open-meteo.com/v1/marine?latitude=36.791664&longitude=2.4583435&hourly=wave_height,sea_surface_temperature&forecast_days=1&timezone=auto"
         );
 
         if (!response.ok) {
             throw new Error("Marine API request failed");
         }
 
-        const marineData = await response.json();
+        const data = await response.json();
 
-        console.log("REAL MARINE DATA:", marineData);
+        console.log("REAL MARINE DATA:", data);
 
-        // Get marine values
-        const current = marineData.current;
+        const waves = data.hourly.wave_height;
+        const temperatures = data.hourly.sea_surface_temperature;
+        const times = data.hourly.time;
 
-        // Display sea temperature
-        document.getElementById("seaTemperature").textContent =
-            current.sea_surface_temperature + " °C";
+        const validWave = waves.find(value => value !== null);
+        const validTemp = temperatures.find(value => value !== null);
 
-        // Display sea condition
-        document.getElementById("seaCondition").textContent =
-            marineData.sea_state;
+        if (validTemp !== undefined) {
+            document.getElementById("seaTemperature").textContent =
+                validTemp + " °C";
+        }
 
-        // Display wave height
-        document.getElementById("waveHeight").textContent =
-            current.wave_height + " m";
+        if (validWave !== undefined) {
+            document.getElementById("waveHeight").textContent =
+                validWave + " m";
+
+            let condition = "Calm";
+
+            if (validWave >= 1 && validWave < 2) {
+                condition = "Moderate";
+            } else if (validWave >= 2) {
+                condition = "Rough";
+            }
+
+            document.getElementById("seaCondition").textContent =
+                condition;
+        }
+
+        const chartWaves = waves.slice(0, 6);
+        const chartTimes = times.slice(0, 6);
+
+        waveChart.data.labels = chartTimes.map(time =>
+            new Date(time).toLocaleTimeString("en-US", {
+                hour: "numeric"
+            })
+        );
+
+        waveChart.data.datasets[0].data = chartWaves;
+        waveChart.update();
 
     } catch (error) {
         console.error("Marine Data Error:", error);
@@ -188,3 +205,56 @@ async function getMarineData() {
 }
 
 getMarineData();
+async function getWeatherData() {
+    try {
+        const response = await fetch(
+            "https://api.open-meteo.com/v1/forecast?latitude=36.791664&longitude=2.4583435&current=wind_speed_10m&hourly=temperature_2m&forecast_days=1&timezone=auto"
+        );
+
+        if (!response.ok) {
+            throw new Error("Weather API request failed");
+        }
+
+        const weatherData = await response.json();
+
+        // Wind speed
+        document.getElementById("windSpeed").textContent =
+            weatherData.current.wind_speed_10m + " km/h";
+
+        // Temperature chart
+     const currentHour = 0;
+
+const temperatures = weatherData.hourly.temperature_2m.slice(
+    currentHour,
+    currentHour + 12
+);
+
+const times = weatherData.hourly.time.slice(
+    currentHour,
+    currentHour + 12
+);
+
+// Adjust chart scale to show temperature changes clearly
+temperatureChart.options.scales.y.min =
+    Math.floor(Math.min(...temperatures) - 2);
+
+temperatureChart.options.scales.y.max =
+    Math.ceil(Math.max(...temperatures) + 2);
+
+        temperatureChart.data.labels = times.map(time =>
+            new Date(time).toLocaleTimeString("en-US", {
+                hour: "numeric"
+            })
+        );
+    
+        temperatureChart.data.datasets[0].data = temperatures;
+        temperatureChart.update();
+
+        console.log("REAL WEATHER DATA:", weatherData);
+
+    } catch (error) {
+        console.error("Weather Data Error:", error);
+    }
+}
+
+getWeatherData();
