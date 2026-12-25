@@ -1,0 +1,145 @@
+console.log("WEATHER.JS FILE LOADED");
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SeaFinder - Weather & Sea Conditions</title>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=Patrick+Hand&display=swap" rel="stylesheet">
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="css/weather.css">
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+    <!-- HEADER -->
+    <header class="header">
+        <div class="logo">SeaFinder</div>
+
+        <nav>
+            <a href="#">Home</a>
+            <a href="#" class="active">Weather</a>
+        </nav>
+    </header>
+
+    <!-- HERO -->
+    <section class="hero">
+        <h1>Weather & Sea Conditions</h1>
+        <p>Check the weather and sea before enjoying your beach day!</p>
+        <div class="hero-icons">
+            <span>☀️</span>
+            <span>☁️</span>
+            <span>🌊</span>
+        </div>
+    </section>
+
+    <main class="container">
+
+        <!-- LOCATION -->
+        <section class="location">
+            <h2>📍 Today's Conditions</h2>
+            <p>Tipaza Beach, Algeria</p>
+        </section>
+
+        <!-- WEATHER CARDS -->
+        
+<section class="cards-grid">
+
+    <article class="weather-card">
+        <div class="card-icon">🌡️</div>
+        <div>
+            <h3>Sea Surface Temperature</h3>
+            <p class="value" id="seaTemperature">-- °C</p>
+            <span class="description">Live sea temperature</span>
+        </div>
+    </article>
+
+    <article class="weather-card">
+        <div class="card-icon">💨</div>
+        <div>
+            <h3>Wind Speed</h3>
+            <p class="value" id="windSpeed">-- km/h</p>
+            <span class="description">Live wind speed</span>
+        </div>
+    </article>
+
+    <article class="weather-card">
+        <div class="card-icon">🌊</div>
+        <div>
+            <h3>Sea Condition</h3>
+            <p class="value" id="seaCondition">Loading...</p>
+            <span class="description">Current sea state</span>
+        </div>
+    </article>
+
+    <article class="weather-card">
+        <div class="card-icon">🏄</div>
+        <div>
+            <h3>Wave Height</h3>
+            <p class="value" id="waveHeight">-- m</p>
+            <span class="description">Live wave height</span>
+        </div>
+    </article>
+
+</section>
+
+        <!-- BEACH INFORMATION -->
+        <section class="sea-info">
+
+            <div class="info-icon">i</div>
+
+            <div>
+                <h2>Beach Information</h2>
+                <p>
+                    The sea is relatively calm today.
+                    Always check local beach safety instructions
+                    before swimming.
+                </p>
+            </div>
+
+        </section>
+
+        <!-- CHARTS -->
+        <section class="forecast">
+
+            <h2>📊 Weather & Sea Forecast</h2>
+
+            <div class="charts-grid">
+
+                <article class="chart-card">
+                    <h3>🌡 Temperature Forecast</h3>
+                    <div class="chart-container">
+                        <canvas id="temperatureChart"></canvas>
+                    </div>
+                </article>
+
+                <article class="chart-card">
+                    <h3>🌊 Wave Height Forecast</h3>
+                    <div class="chart-container">
+                        <canvas id="waveChart"></canvas>
+                    </div>
+                </article>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer>
+        <p>© 2026 SeaFinder - Discover Algerian Beaches</p>
+    </footer>
+
+    <!-- JAVASCRIPT -->
+   
+    <script src="js/weather.js"></script>
+</body>
+</html>

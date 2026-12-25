@@ -1,0 +1,374 @@
+
+/* ==================================
+   SEAFINDER - WEATHER PAGE
+================================== */
+
+/* COLORS */
+
+:root {
+    --blue: #2f4fa8;
+    --paper: #fbfaf4;
+    --light-blue: #eaf0fc;
+    --card-blue: #dce7fa;
+}
+
+/* GENERAL */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: var(--paper);
+    color: var(--blue);
+    font-family: "Patrick Hand", sans-serif;
+}
+
+/* HEADER */
+
+.header {
+    height: 80px;
+    padding: 0 7%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 3px solid var(--blue);
+    background: var(--paper);
+}
+
+.logo {
+    font-family: "Caveat Brush", cursive;
+    font-size: 2.7rem;
+}
+
+nav {
+    display: flex;
+    gap: 35px;
+}
+
+nav a {
+    text-decoration: none;
+    color: var(--blue);
+    font-size: 1.4rem;
+}
+
+nav a.active {
+    border-bottom: 3px solid var(--blue);
+}
+
+/* HERO */
+
+.hero {
+    position: relative;
+    margin: 18px 30px 0;
+    padding: 35px 20px;
+    background: var(--light-blue);
+    border-radius: 25px;
+    text-align: center;
+    overflow: hidden;
+}
+
+.hero h1 {
+    font-family: "Caveat Brush", cursive;
+    font-size: clamp(2.7rem, 5vw, 4.5rem);
+    font-weight: normal;
+}
+
+.hero p {
+    font-size: 1.4rem;
+    margin-top: 8px;
+}
+
+.hero-icons {
+    margin-top: 10px;
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    font-size: 1.7rem;
+}
+
+/* MAIN CONTAINER */
+
+.container {
+    max-width: 1450px;
+    margin: auto;
+    padding: 0 35px;
+}
+
+/* LOCATION */
+
+.location {
+    margin: 25px 0 18px;
+}
+
+.location h2 {
+    font-family: "Caveat Brush", cursive;
+    font-size: 2.3rem;
+    font-weight: normal;
+}
+
+.location p {
+    font-size: 1.3rem;
+    margin-left: 42px;
+}
+
+/* WEATHER CARDS */
+
+.cards-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+}
+
+.weather-card {
+    background: white;
+    border: 3px solid var(--blue);
+    border-radius: 20px;
+    min-height: 170px;
+    padding: 18px 10px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+
+    transition: transform 0.3s ease;
+}
+
+.weather-card:hover {
+    transform: translateY(-5px);
+}
+
+.card-icon {
+    font-size: 3.5rem;
+}
+
+.weather-card h3 {
+    font-size: 1.4rem;
+    font-weight: normal;
+}
+
+.value {
+    font-family: "Caveat Brush", cursive;
+    font-size: 2.5rem;
+    line-height: 1.2;
+}
+
+.description {
+    display: inline-block;
+    background: var(--card-blue);
+    padding: 4px 12px;
+    border-radius: 30px;
+    font-size: 1.05rem;
+    white-space: nowrap;
+}
+
+/* BEACH INFORMATION */
+
+.sea-info {
+    margin: 22px 0;
+    padding: 17px 25px;
+    background: #dfe9fa;
+    border-radius: 18px;
+
+    display: flex;
+    align-items: center;
+    gap: 22px;
+}
+
+.info-icon {
+    background: var(--blue);
+    color: white;
+    min-width: 48px;
+    height: 48px;
+    border-radius: 50%;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 2rem;
+    font-weight: bold;
+}
+
+.sea-info h2 {
+    font-family: "Caveat Brush", cursive;
+    font-size: 1.9rem;
+    font-weight: normal;
+}
+
+.sea-info p {
+    font-size: 1.2rem;
+    line-height: 1.5;
+}
+
+/* FORECAST */
+
+.forecast {
+    margin-top: 20px;
+    margin-bottom: 30px;
+}
+
+.forecast > h2 {
+    font-family: "Caveat Brush", cursive;
+    font-size: 2.4rem;
+    font-weight: normal;
+    margin-bottom: 15px;
+}
+
+/* CHARTS */
+
+.charts-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    width: 100%;
+}
+
+.chart-card {
+    width: 100%;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.chart-container {
+    position: relative;
+    width: 100%;
+    height: 250px;
+}
+
+.chart-container canvas {
+    display: block;
+    width: 100% !important;
+    height: 100% !important;
+}
+
+.chart-card {
+    background: white;
+    border: 2px solid var(--blue);
+    border-radius: 18px;
+    padding: 18px 20px;
+    min-width: 0;
+}
+
+.chart-card h3 {
+    font-family: "Caveat Brush", cursive;
+    font-size: 1.6rem;
+    font-weight: normal;
+    margin-bottom: 10px;
+}
+
+.chart-container {
+    position: relative;
+    width: 100%;
+    height: 190px;
+}
+
+/* FOOTER */
+
+footer {
+    background: var(--blue);
+    color: var(--paper);
+    text-align: center;
+    padding: 20px;
+    font-size: 1.3rem;
+}
+
+/* TABLET */
+
+@media (max-width: 1050px) {
+
+    .cards-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .charts-grid {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+
+    .header {
+        height: 65px;
+        padding: 0 18px;
+    }
+
+    .logo {
+        font-size: 2rem;
+    }
+
+    nav {
+        gap: 15px;
+    }
+
+    nav a {
+        font-size: 1.1rem;
+    }
+
+    .hero {
+        margin: 12px 10px;
+        padding: 28px 12px;
+    }
+
+    .hero h1 {
+        font-size: 2.5rem;
+    }
+
+    .hero p {
+        font-size: 1.1rem;
+    }
+
+    .container {
+        padding: 0 15px;
+    }
+
+    .location h2 {
+        font-size: 1.9rem;
+    }
+
+    .location p {
+        margin-left: 30px;
+        font-size: 1.1rem;
+    }
+
+    .cards-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .weather-card {
+        min-height: 135px;
+    }
+
+    .card-icon {
+        font-size: 3rem;
+    }
+
+    .value {
+        font-size: 2.2rem;
+    }
+
+    .sea-info {
+        padding: 15px;
+        gap: 12px;
+    }
+
+    .sea-info p {
+        font-size: 1rem;
+    }
+
+    .charts-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .chart-container {
+        height: 190px;
+    }
+
+}
