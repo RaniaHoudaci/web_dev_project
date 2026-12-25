@@ -1,0 +1,96 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SeaFinder – Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=Patrick+Hand&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body class="framed">
+
+  <!-- Shared Navbar (added by js/main.js) -->
+  <header id="site-header"></header>
+
+  <main>
+    <!-- Top header section matching her hero paper + spinning sun -->
+    <section class="dash-hero">
+      <div class="sun" aria-hidden="true">
+        <svg viewBox="0 0 140 140">
+          <g class="spin">
+            <path d="M113.7 64.7 L136.0 70.0 L113.7 75.3 Z" fill="#2f4fa8"/>
+            <path d="M110.7 86.8 L123.6 92.2" stroke="#2f4fa8" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M104.6 97.2 L116.7 116.7 L97.2 104.6 Z" fill="#2f4fa8"/>
+            <path d="M86.8 110.7 L92.2 123.6" stroke="#2f4fa8" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M75.3 113.7 L70.0 136.0 L64.7 113.7 Z" fill="#2f4fa8"/>
+            <path d="M53.2 110.7 L47.8 123.6" stroke="#2f4fa8" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M42.8 104.6 L23.3 116.7 L35.4 97.2 Z" fill="#2f4fa8"/>
+            <path d="M29.3 86.8 L16.4 92.2" stroke="#2f4fa8" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M26.3 75.3 L4.0 70.0 L26.3 64.7 Z" fill="#2f4fa8"/>
+            <path d="M29.3 53.2 L16.4 47.8" stroke="#2f4fa8" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M35.4 42.8 L23.3 23.3 L42.8 35.4 Z" fill="#2f4fa8"/>
+            <path d="M53.2 29.3 L47.8 16.4" stroke="#2f4fa8" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M64.7 26.3 L70.0 4.0 L75.3 26.3 Z" fill="#2f4fa8"/>
+            <path d="M86.8 29.3 L92.2 16.4" stroke="#2f4fa8" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M97.2 35.4 L116.7 23.3 L104.6 42.8 Z" fill="#2f4fa8"/>
+            <path d="M110.7 53.2 L123.6 47.8" stroke="#2f4fa8" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="70" cy="70" r="34" fill="#2f4fa8"/>
+          </g>
+        </svg>
+      </div>
+
+      <div class="container dash-hero-inner">
+        <a href="index.html" class="chip back-chip">← New spot</a>
+        <h1 id="zone-name">Loading...</h1>
+        <p id="zone-subtitle" class="dash-subtitle">Fetching live data from SeaFinder...</p>
+      </div>
+    </section>
+
+    <!-- Main status & weather band using her tint + border -->
+    <section class="section alt dash-main">
+      <div class="container">
+        <div id="status-banner" class="card status-banner">
+          <div class="status-icon">✓</div>
+          <div>
+            <h2 id="status-title">Checking conditions...</h2>
+            <p id="status-desc">Hang tight while we check the sea state.</p>
+          </div>
+        </div>
+
+        <div class="cards weather-grid">
+          <div class="card">
+            <span class="metric-label">WEATHER</span>
+            <h3 id="weather-condition">--</h3>
+          </div>
+          <div class="card">
+            <span class="metric-label">TEMPERATURE</span>
+            <h3 id="weather-temp">--</h3>
+          </div>
+          <div class="card">
+            <span class="metric-label">WIND</span>
+            <h3 id="weather-wind">--</h3>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Possible species band using her sand color -->
+    <section class="section dash-species">
+      <div class="container">
+        <h2>Possible species</h2>
+        <ul id="species-list" class="species-chips"></ul>
+      </div>
+    </section>
+  </main>
+
+  <!-- Shared Footer (added by js/main.js) -->
+  <footer id="site-footer"></footer>
+
+  <script src="js/main.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>
