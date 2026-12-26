@@ -1,10 +1,4 @@
 
-/* HEADER */
-#site-header {
-    position: relative;
-    z-index: 2000;
-}
-
 .navbar {
     position: relative;
 }
@@ -35,7 +29,7 @@
     font-family: "Patrick Hand", sans-serif;
     font-size: 1.3rem;
     color: var(--blue);
-    margin-bottom: 20px;
+    margin-bottom: 30px;
 }
 
 /* LEAFLET MAP */
@@ -52,6 +46,44 @@
     position: relative;
     z-index: 1;
 }
+
+/* Fishing area information card */
+.leaflet-tooltip.fishing-tooltip {
+    background: #fbfaf2;
+    border: 2px solid #2f4fa8;
+    border-radius: 10px;
+    padding: 9px 12px;
+    color: #243d78;
+    box-shadow: 2px 3px 0 rgba(47, 79, 168, 0.18);
+    font-family: "Patrick Hand", cursive;
+    font-size: 16px;
+    line-height: 1.3;
+}
+
+/* Remove Leaflet default tooltip arrow border */
+.leaflet-tooltip.fishing-tooltip:before {
+    border-top-color: #2f4fa8;
+}
+
+.fishing-popup {
+    min-width: 110px;
+}
+
+.fishing-popup strong {
+    display: block;
+    color: #2f4fa8;
+    font-family: "Caveat Brush", cursive;
+    font-size: 19px;
+    font-weight: normal;
+    margin-bottom: 4px;
+}
+
+.fishing-popup p {
+    margin: 0;
+    color: #243d78;
+    font-size: 16px;
+}
+
 
 /* RESPONSIVE DESIGN */
 @media (max-width: 768px) {
