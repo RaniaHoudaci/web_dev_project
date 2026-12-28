@@ -1,3 +1,4 @@
+
 (() => {
   const API = (window.SEAFINDER_API || "").replace(/\/$/, "");
   const app = document.getElementById("fish-guide");
@@ -9,7 +10,7 @@
     "all year":[0,1,2,3,4,5,6,7,8,9,10,11], "year-round":[0,1,2,3,4,5,6,7,8,9,10,11]
   };
 
-  /* fallback data (same ids as the database */
+  /* ---------- fallback data (same ids as the database) ---------- */
   const FALLBACK = [
     {id:1,name:"European Seabass",cutout:true,img:"img/fish/1.png",sci:"Dicentrarchus labrax",ar:"القاروص",fr:"Loup / Bar",type:"bass",
      size:"30–70 cm",habitat:"Rocky coast, river mouths",bait:"Live shrimp, sardine, lures",when:"Dawn and dusk",season:"Autumn, Winter",
@@ -62,13 +63,11 @@
       season: z.season ?? f.season ?? fb.season ?? "",
       abundance: z.abundance ?? null,
       tips: f.tips ?? fb.tips ?? [],
-
-
-      
+      // real photo: from the API (image_url) or from the local folder img/fish/<id>.jpg
       img: f.image_url ?? fb.img ?? `img/fish/${f.id ?? fb.id}.jpg`,
-      cutout: f.cutout ?? fb.cutout ?? false,           
+      cutout: f.cutout ?? fb.cutout ?? false,           // transparent PNG → real volume made of stacked layers
       credit: f.image_credit ?? fb.credit ?? "",
-      model: f.model_url ?? fb.model ?? "",         
+      model: f.model_url ?? fb.model ?? "",          // optional real 3D model (.glb), e.g. "img/fish/2.glb"
       type: fb.type ?? "bream"
     };
   }
@@ -87,8 +86,8 @@
     return list.find(f => String(f.id) === String(id)) || (await loadAll()).find(f => String(f.id) === String(id));
   }
 
-  
-  const PROFILE = { 
+  /* ---------- hand-drawn fish SVG (head on the left) ---------- */
+  const PROFILE = { // h = half body height, t = tail base x, th = tail half spread
     bream:{h:40,t:168,th:26}, bass:{h:30,t:172,th:24}, mullet:{h:26,t:172,th:22},
     bonito:{h:28,t:170,th:30}, grouper:{h:42,t:166,th:24}, sardine:{h:20,t:176,th:22}
   };
@@ -119,7 +118,7 @@
     </svg>`;
   }
 
-  /* interactive behaviour: tilt on hover, spin on click, drag on the big fish  */
+  /* ---------- interactive behaviour: tilt on hover, spin on click, drag on the big fish ---------- */
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   function bubbles(stage, n = 5) {
@@ -314,10 +313,15 @@
       filter = b.dataset.f;
       app.querySelectorAll("[data-f]").forEach(x => x.classList.toggle("fg-active", x === b));
       draw();
+     
     }));
     app.querySelector(".fg-search").addEventListener("input", e => { text = e.target.value; draw(); });
     draw();
+    startSea(); 
   }
+
+
+
 
   function monthsOn(season) {
     const set = new Set();
@@ -328,6 +332,15 @@
     return set;
   }
 
+  
+  
+  
+  
+  
+  
+  
+  
+  
   async function detailView(id) {
     app.innerHTML = `<a class="fg-pill fg-solid fg-backlink" href="${withZone("#guide")}">← Species guide</a><div class="fg-empty">Loading…</div>`;
     const f = await loadOne(id, zoneParam());
@@ -370,7 +383,13 @@
     makeInteractive(app.querySelector(".fg-stage"), {drag: true});
   }
 
-  /* ---------- ambient school: the real fish swim behind the page and flee from the mouse ---------- */
+  
+  
+  
+  
+  
+  
+  /* ---------- ambient school: the real fish swim behind the page and flee from the mouse  */
   function startSea() {
     if (reduced || app.querySelector(".fg-sea")) return;
     const sea = document.createElement("div");
@@ -395,8 +414,14 @@
       return f;
     });
 
+
+
+
+
+
     (function frame() {
       for (const f of swimmers) {
+         if (!sea.isConnected) return;
         const dx = f.x + f.size / 2 - mx, dy = f.y - my, d = Math.hypot(dx, dy) || 1, R = 170;
         if (d < R) { const k = (R - d) / R; f.vx += dx / d * k * .9; f.vy += dy / d * k * .9; }   // flee from the mouse
         f.vx += (f.base - f.vx) * .03;                                                          // back to cruising speed
@@ -415,7 +440,19 @@
     })();
   }
 
-  /* router  */
+
+
+
+
+
+
+
+
+
+
+
+
+  /* ---------- router ---------- */
   let firstRoute = true;
   function route() {
     const m = location.hash.match(/^#\/?fish[\/-](\d+)/);   // #fish-2 (new) and #/fish/2 (old) both work
@@ -427,3 +464,7 @@
   startSea();
   route();
 })();
+   
+
+
+
