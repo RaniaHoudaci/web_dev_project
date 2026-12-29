@@ -141,10 +141,27 @@ async function fetchWeather(lat, lon) {
 
 // 3. Fish (Person 4) - Swap body with fetch() when ready
 async function fetchFish(zoneId) {
-  // Later: const res = await fetch(`${API_BASE}/zones/${zoneId}/fish`); return await res.json();
-  return PREVIEW_FISH;
-}
+  if (!zoneId) return PREVIEW_FISH;
 
+  try {
+    const res = await fetch(`${API_BASE}/zones/${zoneId}/fish`);
+    if (!res.ok) return PREVIEW_FISH;
+    const rows = await res.json();
+
+    if (!rows.length) return [];
+
+    // Backend returns { fish: {...}, abundance, season }
+    return rows.map(row => ({
+      id: row.fish.id,
+      name_en: row.fish.name_en,
+      abundance_level: row.abundance,
+      best_time_of_day: row.fish.best_time
+    }));
+  } catch (err) {
+    console.warn("Fish API unavailable, using preview:", err);
+    return PREVIEW_FISH;
+  }
+}
 async function loadDashboard() {
   const params = new URLSearchParams(window.location.search);
   const search = params.get("search");
@@ -189,9 +206,18 @@ async function loadDashboard() {
   document.getElementById("weather-temp").textContent = `${weather.temp}°C`;
   document.getElementById("weather-wind").textContent = windText;
 
-  document.getElementById("species-list").innerHTML = fishList
-    .map(f => `<li><a class="chip" href="fishing.html?fish_id=${f.id}">${f.name_en}</a></li>`)
-    .join("");
+  document.getElementById("species-list").innerHTML = fishList.length
+    ? fishList
+        .map(f => `<li><a class="chip" href="fishing.html?fish_id=${f.id}">${f.name_en}</a></li>`)
+        .join("")
+    : `<li>No fish data available for this zone yet.</li>`;
+  //   document.getElementById("species-list").innerHTML =
+  // (fishList.length
+  //   ? fishList
+  //       .map(f => `<li><a class="chip" href="fishing.html?fish_id=${f.id}">${f.name_en}</a></li>`)
+  //       .join("")
+  //   : `<li>No fish data available for this zone yet.</li>`) +
+  // `<li><a class="chip" href="fishing.html">See all fish →</a></li>`;
 }
 
 loadDashboard();
