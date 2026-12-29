@@ -1,4 +1,4 @@
-console.log("WEATHER.JS FILE LOADED");
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -45,7 +45,24 @@ console.log("WEATHER.JS FILE LOADED");
         <!-- LOCATION -->
         <section class="location">
             <h2>📍 Today's Conditions</h2>
-            <p>Tipaza Beach, Algeria</p>
+            <label for="zoneSelect">Select a marine zone:</label>
+
+<select id="zoneSelect" style="padding:10px; border-radius:10px; font-family:inherit; font-size:16px; color:#2f4fa8; max-width:100%;">
+    <option value="1">Port d'Alger</option>
+    <option value="2">Port de Ténès</option>
+    <option value="3">Port de Béjaïa</option>
+    <option value="4">Port de Ghazaouet</option>
+    <option value="5">Port de Tigzirt</option>
+    <option value="6">Port de Jijel</option>
+    <option value="7">Port de Skikda</option>
+    <option value="8">Port de Annaba</option>
+    <option value="9">Port de Mostaganem</option>
+    <option value="10">Port Oran</option>
+    <option value="11">Port de Dellys</option>
+    <option value="12">Port El Kala</option>
+    <option value="13">Port de Cherchell</option>
+    <option value="14">Port de Beni Saf</option>
+</select>
         </section>
 
         <!-- WEATHER CARDS -->
@@ -87,6 +104,15 @@ console.log("WEATHER.JS FILE LOADED");
             <span class="description">Live wave height</span>
         </div>
     </article>
+
+<article class="weather-card">
+    <div class="card-icon">🎣</div>
+    <div>
+        <h3>Fishing Score</h3>
+        <p class="value" id="fishingScore">-- / 100</p>
+        <span class="description">Estimated fishing conditions</span>
+    </div>
+</article>
 
 </section>
 
