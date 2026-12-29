@@ -107,20 +107,17 @@
 
 
 
-/* 
 
 
 
 
 
- ===== Cool effects: paste at the END of css/dashboard.css ===== 
 
 
 
-/* 1. Dotted sky + moving wave under the header */
-/* .dash-hero {
+.dash-hero {
   background: radial-gradient(rgba(47, 79, 168, .14) 1.2px, transparent 1.7px) 0 0 / 18px 18px, var(--paper);
-} */
+} 
 .dash-hero::after {
   content: "";
   position: absolute;
