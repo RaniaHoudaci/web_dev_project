@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 from database import get_db
 from fastapi.middleware.cors import CORSMiddleware 
 # Database connection dependency (Database Team)
-
+from routers import fish
 
 app = FastAPI(
     title="Marsa API",
@@ -41,7 +41,7 @@ app.add_middleware(
 app.include_router(locations.router)
 
 app.include_router(weather.router)
-
+app.include_router(fish.router)
 
 @app.get("/")
 def home():
