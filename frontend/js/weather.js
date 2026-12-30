@@ -1,154 +1,141 @@
 const API_URL = "http://127.0.0.1:8000";
-/* ==================================
-   SEAFINDER - WEATHER CHARTS
-================================== */
 
-// Font settings
+// ==================================
+// SEAFINDER - WEATHER & MARINE DATA
+// ==================================
+
 Chart.defaults.font.family = "Patrick Hand";
 Chart.defaults.font.size = 14;
 Chart.defaults.color = "#2f4fa8";
-
-// Time labels
-const hours = [
-    "8 AM",
-    "10 AM",
-    "12 PM",
-    "2 PM",
-    "4 PM",
-    "6 PM"
-];
 
 // ==================================
 // TEMPERATURE CHART
 // ==================================
 
-const temperatureCanvas =
-    document.getElementById("temperatureChart");
-let temperatureChart;
-temperatureChart = new Chart(temperatureCanvas, {
-    type: "line",
-
-    data: {
-        labels: ["Current"],
-
-        datasets: [{
-            label: "Temperature (°C)",
-
-            data: [],
-
-            borderColor: "#2f4fa8",
-            backgroundColor: "rgba(47, 79, 168, 0.15)",
-
-            borderWidth: 3,
-
-            pointBackgroundColor: "#2f4fa8",
-            pointBorderColor: "#2f4fa8",
-            pointRadius: 5,
-
-            fill: true,
-            tension: 0.4
-        }]
-    },
-
-    options: {
-        responsive: true,
-        maintainAspectRatio: false,
-
-        plugins: {
-            legend: {
-                display: false
-            }
+const temperatureChart = new Chart(
+    document.getElementById("temperatureChart"),
+    {
+        type: "line",
+        data: {
+            labels: [],
+            datasets: [{
+                label: "Temperature (°C)",
+                data: [],
+                borderColor: "#2f4fa8",
+                backgroundColor: "rgba(47, 79, 168, 0.15)",
+                borderWidth: 3,
+                pointBackgroundColor: "#2f4fa8",
+                pointRadius: 5,
+                fill: true,
+                tension: 0.4
+            }]
         },
-
-        scales: {
-            y: {
-               beginAtZero: false,
-               ticks: {
-               precision: 1
-               },
-               title: {
-               display: true,
-               text: "Temperature (°C)"
-           }
-},
-
-            x: {
-                grid: {
-                    color: "#e1e5ee"
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: false,
+                    ticks: {
+                        precision: 1
+                    },
+                    title: {
+                        display: true,
+                        text: "Temperature (°C)"
+                    }
+                },
+                x: {
+                    grid: {
+                        color: "#e1e5ee"
+                    }
                 }
             }
         }
     }
-});
-
+);
 
 // ==================================
 // WAVE HEIGHT CHART
 // ==================================
 
-const waveCanvas =
-    document.getElementById("waveChart");
-
-let waveChart = new Chart(waveCanvas, {
-    type: "bar",
-
-    data: {
-        labels: hours,
-
-        datasets: [{
-            label: "Wave Height (m)",
-
-            data: [0.3, 0.4, 0.5, 0.6, 0.5, 0.4],
-
-            backgroundColor: "#2f4fa8",
-
-            borderRadius: 5,
-
-            barPercentage: 0.65
-        }]
-    },
-
-    options: {
-        responsive: true,
-        maintainAspectRatio: false,
-
-        plugins: {
-            legend: {
-                display: false
-            }
+const waveChart = new Chart(
+    document.getElementById("waveChart"),
+    {
+        type: "bar",
+        data: {
+            labels: [],
+            datasets: [{
+                label: "Wave Height (m)",
+                data: [],
+                backgroundColor: "#2f4fa8",
+                borderRadius: 5,
+                barPercentage: 0.65
+            }]
         },
-
-        scales: {
-            y: {
-                min: 0,
-                max: 0.8,
-
-                ticks: {
-                    stepSize: 0.2
-                },
-
-                title: {
-                    display: true,
-                    text: "Wave Height (m)"
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
                 }
             },
-
-            x: {
-                grid: {
-                    display: false
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    title: {
+                        display: true,
+                        text: "Wave Height (m)"
+                    }
+                },
+                x: {
+                    grid: {
+                        display: false
+                    }
                 }
             }
         }
     }
-});
+);
+
 // ==================================
-// FETCH REAL MARINE DATA
+// FORECAST HOURS
 // ==================================
 
-async function getMarineData() {
+function getCurrentIndex(times) {
+    const now = Date.now();
+
+    const index = times.findIndex(time =>
+        new Date(time + "+01:00").getTime() >= now
+    );
+
+    return index >= 0 ? index : times.length;
+}
+
+function formatHour(time) {
+    return new Date(time + "+01:00").toLocaleTimeString(
+        "en-US",
+        {
+            hour: "numeric",
+            timeZone: "Africa/Algiers"
+        }
+    );
+}
+
+// ==================================
+// GET MARINE FORECAST
+// ==================================
+
+async function getMarineData(latitude, longitude, signal) {
     try {
         const response = await fetch(
-            "https://marine-api.open-meteo.com/v1/marine?latitude=36.791664&longitude=2.4583435&hourly=wave_height,sea_surface_temperature&forecast_days=1&timezone=auto"
+            `https://marine-api.open-meteo.com/v1/marine?latitude=${latitude}&longitude=${longitude}&hourly=wave_height&forecast_days=2&timezone=Africa%2FAlgiers`,
+            { signal }
         );
 
         if (!response.ok) {
@@ -157,104 +144,245 @@ async function getMarineData() {
 
         const data = await response.json();
 
+        if (signal.aborted) return;
+
         console.log("REAL MARINE DATA:", data);
 
         const waves = data.hourly.wave_height;
-        const temperatures = data.hourly.sea_surface_temperature;
         const times = data.hourly.time;
 
-        const validWave = waves.find(value => value !== null);
-        const validTemp = temperatures.find(value => value !== null);
+        const currentIndex = getCurrentIndex(times);
 
-        if (validTemp !== undefined) {
-            document.getElementById("seaTemperature").textContent =
-                validTemp + " °C";
-        }
-
-        if (validWave !== undefined) {
-            document.getElementById("waveHeight").textContent =
-                validWave + " m";
-
-            let condition = "Calm";
-
-            if (validWave >= 1 && validWave < 2) {
-                condition = "Moderate";
-            } else if (validWave >= 2) {
-                condition = "Rough";
-            }
-
-            document.getElementById("seaCondition").textContent =
-                condition;
-        }
-
-        const chartWaves = waves.slice(0, 6);
-        const chartTimes = times.slice(0, 6);
-
-        waveChart.data.labels = chartTimes.map(time =>
-            new Date(time).toLocaleTimeString("en-US", {
-                hour: "numeric"
-            })
+        const chartWaves = waves.slice(
+            currentIndex,
+            currentIndex + 6
         );
 
-        waveChart.data.datasets[0].data = chartWaves;
+        const chartTimes = times.slice(
+            currentIndex,
+            currentIndex + 6
+        );
+
+        waveChart.data.labels =
+            chartTimes.map(formatHour);
+
+        waveChart.data.datasets[0].data =
+            chartWaves;
+
         waveChart.update();
 
     } catch (error) {
-        console.error("Marine Data Error:", error);
+        if (error.name !== "AbortError") {
+            console.error("Marine Data Error:", error);
+        }
     }
 }
 
-getMarineData();
-async function getWeatherData() {
+// ==================================
+// GET WEATHER FORECAST
+// ==================================
+
+async function getWeatherData(latitude, longitude, signal) {
     try {
         const response = await fetch(
-            "https://api.open-meteo.com/v1/forecast?latitude=36.791664&longitude=2.4583435&current=wind_speed_10m&hourly=temperature_2m&forecast_days=1&timezone=auto"
+            `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&hourly=temperature_2m&forecast_days=2&timezone=Africa%2FAlgiers`,
+            { signal }
         );
 
         if (!response.ok) {
             throw new Error("Weather API request failed");
         }
 
-        const weatherData = await response.json();
+        const data = await response.json();
 
-        // Wind speed
-        document.getElementById("windSpeed").textContent =
-            weatherData.current.wind_speed_10m + " km/h";
+        if (signal.aborted) return;
 
-        // Temperature chart
-     const currentHour = 0;
+        console.log("REAL WEATHER DATA:", data);
 
-const temperatures = weatherData.hourly.temperature_2m.slice(
-    currentHour,
-    currentHour + 12
-);
+        const times = data.hourly.time;
+        const temperatures = data.hourly.temperature_2m;
 
-const times = weatherData.hourly.time.slice(
-    currentHour,
-    currentHour + 12
-);
+        const currentIndex = getCurrentIndex(times);
 
-// Adjust chart scale to show temperature changes clearly
-temperatureChart.options.scales.y.min =
-    Math.floor(Math.min(...temperatures) - 2);
-
-temperatureChart.options.scales.y.max =
-    Math.ceil(Math.max(...temperatures) + 2);
-
-        temperatureChart.data.labels = times.map(time =>
-            new Date(time).toLocaleTimeString("en-US", {
-                hour: "numeric"
-            })
+        const chartTimes = times.slice(
+            currentIndex,
+            currentIndex + 12
         );
-    
-        temperatureChart.data.datasets[0].data = temperatures;
+
+        const chartTemperatures = temperatures.slice(
+            currentIndex,
+            currentIndex + 12
+        );
+
+        const validTemperatures =
+            chartTemperatures.filter(
+                value => Number.isFinite(value)
+            );
+
+        if (validTemperatures.length > 0) {
+            temperatureChart.options.scales.y.min =
+                Math.floor(Math.min(...validTemperatures) - 2);
+
+            temperatureChart.options.scales.y.max =
+                Math.ceil(Math.max(...validTemperatures) + 2);
+        }
+
+        temperatureChart.data.labels =
+            chartTimes.map(formatHour);
+
+        temperatureChart.data.datasets[0].data =
+            chartTemperatures;
+
         temperatureChart.update();
 
-        console.log("REAL WEATHER DATA:", weatherData);
-
     } catch (error) {
-        console.error("Weather Data Error:", error);
+        if (error.name !== "AbortError") {
+            console.error("Weather Data Error:", error);
+        }
     }
 }
 
-getWeatherData();
+// ==================================
+// BEACH INFORMATION
+// ==================================
+
+function updateBeachInformation(seaState) {
+    const info = document.querySelector(".sea-info p");
+
+    if (!info) return;
+
+    if (seaState === "Calm") {
+        info.textContent =
+            "The sea is relatively calm today. Always check local beach safety instructions before swimming.";
+
+    } else if (seaState === "Moderate") {
+        info.textContent =
+            "Moderate waves are expected. Be careful near the sea and follow local safety instructions.";
+
+    } else if (seaState === "Rough") {
+        info.textContent =
+            "The sea is rough today. Avoid swimming and follow local safety warnings.";
+
+    } else {
+        info.textContent =
+            "Sea conditions are unavailable. Check local safety instructions.";
+    }
+}
+
+// ==================================
+// LOAD SEAFINDER BACKEND DATA
+// ==================================
+
+let activeController = null;
+
+async function loadSeaFinderData() {
+
+    if (activeController) {
+        activeController.abort();
+    }
+
+    activeController = new AbortController();
+    const signal = activeController.signal;
+
+    const zoneId =
+        document.getElementById("zoneSelect").value;
+
+    document.getElementById("seaTemperature").textContent =
+        "-- °C";
+
+    document.getElementById("windSpeed").textContent =
+        "-- km/h";
+
+    document.getElementById("waveHeight").textContent =
+        "-- m";
+
+    document.getElementById("seaCondition").textContent =
+        "Loading...";
+
+    document.getElementById("fishingScore").textContent =
+        "-- / 100";
+
+    updateBeachInformation(null);
+
+    temperatureChart.data.labels = [];
+    temperatureChart.data.datasets[0].data = [];
+    temperatureChart.update();
+
+    waveChart.data.labels = [];
+    waveChart.data.datasets[0].data = [];
+    waveChart.update();
+
+    try {
+        const response = await fetch(
+            `${API_URL}/api/marine/${zoneId}`,
+            { signal }
+        );
+
+        if (!response.ok) {
+            throw new Error("SeaFinder API request failed");
+        }
+
+        const data = await response.json();
+
+        if (signal.aborted) return;
+
+        console.log("SEAFINDER BACKEND DATA:", data);
+
+        document.getElementById("seaTemperature").textContent =
+            (data.sea_surface_temperature ?? "--") + " °C";
+
+        document.getElementById("windSpeed").textContent =
+            (data.wind_speed ?? "--") + " km/h";
+
+        document.getElementById("waveHeight").textContent =
+            (data.wave_height ?? "--") + " m";
+
+        document.getElementById("seaCondition").textContent =
+            data.sea_state ?? "Unavailable";
+
+        document.getElementById("fishingScore").textContent =
+            (data.fishing_score ?? "--") + " / 100";
+
+        updateBeachInformation(data.sea_state);
+
+        // Coordinates of the selected marine zone
+
+        const latitude = Number(data.latitude);
+        const longitude = Number(data.longitude);
+
+        if (
+            data.latitude == null ||
+            data.longitude == null ||
+            !Number.isFinite(latitude) ||
+            !Number.isFinite(longitude)
+        ) {
+            throw new Error("Invalid zone coordinates");
+        }
+
+        // Update both charts
+
+        await Promise.all([
+            getMarineData(latitude, longitude, signal),
+            getWeatherData(latitude, longitude, signal)
+        ]);
+
+    } catch (error) {
+        if (error.name !== "AbortError") {
+            console.error("SeaFinder API Error:", error);
+
+            document.getElementById("seaCondition").textContent =
+                "Unavailable";
+        }
+    }
+}
+
+// ==================================
+// START
+// ==================================
+
+document.getElementById("zoneSelect").addEventListener(
+    "change",
+    loadSeaFinderData
+);
+
+loadSeaFinderData();
