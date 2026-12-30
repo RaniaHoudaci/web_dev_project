@@ -262,13 +262,13 @@
   const withZone = h => zoneParam() ? `${location.pathname}?zone=${encodeURIComponent(zoneParam())}${h}` : h;
 
   async function guideView() {
-    app.innerHTML = `<h1 class="fg-fg-title">Fish guide</h1><p class="fg-sub"><p>Explore which species you can catch on the Algerian coast!</p>
+    app.innerHTML = `<h1 class="fg-title">Fish guide</h1><p class="fg-sub">Explore which species you can catch on the Algerian coast!</p>
       <div class="fg-empty">Loading fish…</div>`;
     const zone = zoneParam();
     const fish = await loadAll(zone);
     let filter = "all", text = "";
 
-    app.innerHTML = `<h1 class="fg-fg-title">Species guide</h1>
+    app.innerHTML = `<h1 class="fg-title">Species guide</h1>
       <p class="fg-sub">Learn what you might catch on the Algerian coast!</p>
       ${zone ? `<div class="fg-zone-note">Showing fish found at beach #${esc(zone)}. <a href="${location.pathname}#guide">See all species</a></div>` : ""}
       <div class="fg-toolbar">
@@ -313,15 +313,11 @@
       filter = b.dataset.f;
       app.querySelectorAll("[data-f]").forEach(x => x.classList.toggle("fg-active", x === b));
       draw();
-     
     }));
     app.querySelector(".fg-search").addEventListener("input", e => { text = e.target.value; draw(); });
     draw();
-    startSea(); 
+    startSea();
   }
-
-
-
 
   function monthsOn(season) {
     const set = new Set();
@@ -332,15 +328,6 @@
     return set;
   }
 
-  
-  
-  
-  
-  
-  
-  
-  
-  
   async function detailView(id) {
     app.innerHTML = `<a class="fg-pill fg-solid fg-backlink" href="${withZone("#guide")}">← Species guide</a><div class="fg-empty">Loading…</div>`;
     const f = await loadOne(id, zoneParam());
@@ -358,7 +345,7 @@
             ${f.credit ? `<br><small>Image: ${esc(f.credit)}</small>` : ""}</p>
         </div>
         <div>
-          <h1 class="fg-fg-title">${esc(f.name)}</h1>
+          <h1 class="fg-title">${esc(f.name)}</h1>
           <div class="fg-sub" style="margin:2px 0 0;font-style:italic">${esc(f.sci)}</div>
           <div class="fg-names">
             ${f.ar ? `<span class="fg-pill fg-ar">${esc(f.ar)}</span>` : ""}
@@ -383,28 +370,25 @@
     makeInteractive(app.querySelector(".fg-stage"), {drag: true});
   }
 
-  
-  
-  
-  
-  
-  
-  /* ---------- ambient school: the real fish swim behind the page and flee from the mouse  */
+  /* ---------- ambient school: the real fish swim behind the page and flee from the mouse ---------- */
   function startSea() {
     if (reduced || app.querySelector(".fg-sea")) return;
     const sea = document.createElement("div");
     sea.className = "fg-sea";
-    app.prepend(sea);                                // swims inside the fish section only
-    const W = () => app.clientWidth, H = () => app.clientHeight;
+    app.prepend(sea);                                // water = whole screen, above the page background but under the cards
+    const W = () => innerWidth, H = () => innerHeight;
     let mx = -999, my = -999;
-    addEventListener("pointermove", e => { const r = app.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; });
+    if (!window.__fgSeaMove) {
+      window.__fgSeaMove = true;
+      addEventListener("pointermove", e => { window.__fgMx = e.clientX; window.__fgMy = e.clientY; });
+    }
 
     const swimmers = [1, 2, 3, 4, 6, 1, 3].map(id => {
       const img = new Image();
       img.src = `img/fish/${id}.png`;                // only the transparent cutouts swim
       img.className = "fg-swimmer";
       img.draggable = false;
-      const size = 70 + Math.random() * 80;
+      const size = 100 + Math.random() * 90;
       img.style.width = size + "px";
       const dir = Math.random() < .5 ? -1 : 1;
       const f = {img, size, x: Math.random() * W(), y: 40 + Math.random() * Math.max(200, H() - 160),
@@ -414,14 +398,11 @@
       return f;
     });
 
-
-
-
-
-
     (function frame() {
+      if (!sea.isConnected) return;
       for (const f of swimmers) {
-         if (!sea.isConnected) return;
+        if (f.wait) { if (performance.now() < f.wait) continue; f.wait = 0; f.img.style.visibility = ""; }
+        mx = window.__fgMx ?? -999; my = window.__fgMy ?? -999;
         const dx = f.x + f.size / 2 - mx, dy = f.y - my, d = Math.hypot(dx, dy) || 1, R = 170;
         if (d < R) { const k = (R - d) / R; f.vx += dx / d * k * .9; f.vy += dy / d * k * .9; }   // flee from the mouse
         f.vx += (f.base - f.vx) * .03;                                                          // back to cruising speed
@@ -430,8 +411,9 @@
         f.x += f.vx;
         f.y += f.vy + Math.sin(f.t) * .35;
         f.y = Math.min(H() - f.size * .5, Math.max(10, f.y));
-        if (f.x > W() + f.size) f.x = -f.size;                                                   // wrap around
-        if (f.x < -f.size * 1.2) f.x = W() + f.size * .2;
+        // leaves one side -> waits a few seconds (hidden) -> comes back from the other side
+        if (f.x > W() + f.size)       { f.x = -f.size;            f.wait = performance.now() + 3000 + Math.random() * 5000; f.img.style.visibility = "hidden"; }
+        else if (f.x < -f.size * 1.2) { f.x = W() + f.size * .2;  f.wait = performance.now() + 3000 + Math.random() * 5000; f.img.style.visibility = "hidden"; }
         const face = f.vx < 0 ? -1 : 1;
         const tilt = Math.max(-28, Math.min(28, f.vy * 9 + Math.sin(f.t) * 3));
         f.img.style.transform = `translate(${f.x.toFixed(1)}px,${f.y.toFixed(1)}px) scaleX(${face}) rotate(${tilt.toFixed(1)}deg)`;
@@ -440,28 +422,16 @@
     })();
   }
 
-
-
-
-
-
-
-
-
-
-
-
-
   /* ---------- router ---------- */
   let firstRoute = true;
   function route() {
+    document.querySelectorAll(".fg-sea").forEach(el => el.remove());
     const m = location.hash.match(/^#\/?fish[\/-](\d+)/);   // #fish-2 (new) and #/fish/2 (old) both work
     if (!firstRoute) app.scrollIntoView({block: "start", behavior: "smooth"});
     firstRoute = false;
     m ? detailView(m[1]) : guideView();
   }
   addEventListener("hashchange", route);
-  startSea();
   route();
 })();
    

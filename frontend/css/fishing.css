@@ -1,7 +1,13 @@
+/* SeaFinder - Person 4: Fish guide (embedded in fishing.html)
+ * Everything is scoped under .fg and every class is prefixed fg- so it cannot clash with the site's CSS.
+ * The fish cards also carry the site's own .card class, so their look (border, shadow, radius, background)
+ * comes from the rest of the site. Only the layout of the card is defined here.
+ * Change the 6 colours below to match the site palette.
+ */
 .fg{--fg-ink:#3347a8;--fg-ink-soft:#6577c4;--fg-cream:#fbf8f1;--fg-sky:#e8eefb;--fg-warn:#d6453d;--fg-depth:22px;
   position:relative;isolation:isolate;max-width:1020px;margin:0 auto;padding:8px 0 24px}
 .fg *,.fg *::before,.fg *::after{box-sizing:border-box}
-.fg > *:not(.fg-sea){position:relative;z-index:99999}
+.fg > *:not(.fg-sea){position:relative;z-index:1}
 .fg{--fg-ink:#3347a8;
   --fg-ink-soft:#6577c4;
   --fg-cream:#fbf8f1;
@@ -141,8 +147,7 @@
 .fg .fg-stage.fg-big .fg-photo.fg-cutout{--fg-depth:46px}
 .fg .fg-card .fg-stage:has(.fg-photo.fg-cutout.fg-ok){height:104px}
 .fg .fg-card .fg-stage .fg-tilt{width:88%}
-.fg .sea{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
-.fg .fg-swimmer{position:absolute;left:0;top:0;height:auto;opacity:.5;filter:saturate(.85);will-change:transform;user-select:none}
+.fg-sea .fg-swimmer,.fg .fg-swimmer{position:absolute;left:0;top:0;height:auto;opacity:.7;will-change:transform;user-select:none;pointer-events:none}
 @keyframes fg-float{
   0%,100%{transform:translateY(-3px) rotateZ(-1.8deg) rotateY(-7deg)}
   50%{transform:translateY(4px) rotateZ(1.8deg) rotateY(7deg)}
@@ -156,11 +161,7 @@
 .fg .fg-pill,
 .fg .fg-n{color:var(--fg-ink)}
 .fg .fg-pill.fg-ar{color:var(--fg-ink)}
-.fg img{border-radius:0;margin:0;border:0;box-shadow:none}   
-  
+.fg img{border-radius:0;margin:0;border:0;box-shadow:none}
+.fg > .fg-sea{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
 
-
-
-main.container { padding-top: 40px; padding-bottom: 20px; }
-main.container h1 { font-size: clamp(2.6rem, 8vw, 4rem); }
-main.container .cards { margin-top: 24px; }
+#site-footer, footer { position: relative; z-index: 5; }

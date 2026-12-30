@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 from routers import locations
 from routers import weather
+from routers import fish
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi import Depends
 from sqlalchemy import text
@@ -41,11 +42,11 @@ app.add_middleware(
 app.include_router(locations.router)
 
 app.include_router(weather.router)
-
+app.include_router(fish.router)
 
 @app.get("/")
 def home():
-    return {
+    return
         "message": "Welcome to Marsa Backend!",
         "status": "Running"
     }
