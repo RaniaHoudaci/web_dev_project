@@ -10,7 +10,7 @@ const PREVIEW_WEATHER = {
   fishing_score: 82
 };
 
-// Placeholder until Person 4 pushes routers/fish.py
+// Fallback list, used only if the API is unreachable
 const PREVIEW_FISH = [
   { id: 1, name_en: "European Sardine", abundance_level: "high", best_time_of_day: "morning" },
   { id: 2, name_en: "Gilt-head Bream", abundance_level: "medium", best_time_of_day: "afternoon" },
@@ -139,12 +139,23 @@ async function fetchWeather(lat, lon) {
   }
 }
 
-// 3. Fish (Person 4) - Swap body with fetch() when ready
+// 3. Fish (Person 4)
 async function fetchFish(zoneId) {
-  // Later: const res = await fetch(`${API_BASE}/zones/${zoneId}/fish`); return await res.json();
-  return PREVIEW_FISH;
+  try {
+    const res = await fetch(`${API_BASE}/zones/${zoneId}/fish`);
+    if (!res.ok) throw new Error(res.status);
+    const rows = await res.json();
+    // same flat shape as PREVIEW_FISH: { id, name_en, abundance_level, best_time_of_day }
+    return rows.map(r => ({
+      id: r.fish.id,
+      name_en: r.fish.name_en,
+      abundance_level: r.abundance,
+      best_time_of_day: r.fish.best_time
+    }));
+  } catch (err) {
+    return PREVIEW_FISH;          // API down: keep the placeholder list so the page still works
+  }
 }
-
 async function loadDashboard() {
   const params = new URLSearchParams(window.location.search);
   const search = params.get("search");
