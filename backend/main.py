@@ -7,13 +7,23 @@ from fastapi import Depends
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 from database import get_db
+from fastapi.middleware.cors import CORSMiddleware 
 # Database connection dependency (Database Team)
-
+from routers import fish
 
 app = FastAPI(
-    title="SeaFinder API",
+    title="Marsa API",
     description="Smart Marine Fishing Platform",
     version="1.0.0"
+)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://127.0.0.1:5500",
+        "http://localhost:5500",
+    ],
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 # Allow the local frontend to access the API during development.
 # Replace these origins with the deployed frontend URL in production.
@@ -33,11 +43,12 @@ app.include_router(locations.router)
 
 app.include_router(weather.router)
 app.include_router(marine.router)
+app.include_router(fish.router)
 
 @app.get("/")
 def home():
     return {
-        "message": "Welcome to SeaFinder Backend!",
+        "message": "Welcome to Marsa Backend!",
         "status": "Running"
     }
 

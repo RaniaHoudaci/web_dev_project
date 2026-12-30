@@ -45,15 +45,29 @@ function addFishingMarkers(areas) {
             area.longitude
         ]).addTo(map);
 
-        marker.bindPopup(`
-            <strong>${area.name}</strong><br>
-            Type: ${area.zone_type}
-        `);
+        // Show area information when hovering
+        marker.bindTooltip(`
+            <div class="fishing-popup">
+                <strong>${area.name}</strong>
+                <p>Type: ${area.zone_type}</p>
+            </div>
+        `, {
+            direction: "top",
+            sticky: true,
+            className: "fishing-tooltip"
+        });
+
+        // Open Dashboard when clicking the marker
+        marker.on("click", () => {
+            const dashboardUrl =
+                `dashboard.html?zone_id=${encodeURIComponent(area.id)}`;
+
+            goTo(dashboardUrl);
+        });
 
         fishingMarkers.push(marker);
     });
 }
-
 
 // Show fishing areas of selected wilaya
 function showFishingAreas(wilayaId) {

@@ -1,4 +1,4 @@
-/* ===== SeaFinder – shared script (Person 1) =====
+/* ===== Marsa – shared script (Person 1) =====
    1. Builds the navbar and footer on every page
    2. Mobile menu
    3. Wave transition between pages
@@ -22,7 +22,7 @@ if (header) {
 
   header.innerHTML = `
     <nav class="navbar container" aria-label="Main">
-      <a href="index.html" class="logo">SeaFinder</a>
+      <a href="index.html" class="logo">Marsa</a>
       <button class="menu-btn" aria-label="Open menu" aria-expanded="false">☰</button>
       <div class="nav-links">${links}</div>
     </nav>`;
@@ -47,12 +47,12 @@ if (footer) {
     <div class="container">
       <div class="footer-grid">
         <div>
-          <div class="footer-brand">SeaFinder</div>
+          <div class="footer-brand">Marsa</div>
           <p>Find out if the sea is good for fishing on the Algerian coast.</p>
         </div>
         <nav class="footer-links" aria-label="Footer">${footLinks}</nav>
       </div>
-      <p class="footer-note">© ${new Date().getFullYear()} SeaFinder. Web development group project.</p>
+      <p class="footer-note">© ${new Date().getFullYear()} Marsa. Web development group project.</p>
     </div>`;
 }
 
