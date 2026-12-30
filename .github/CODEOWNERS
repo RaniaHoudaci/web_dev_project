@@ -1,6 +1,9 @@
 /database/ @serine-ch24
 /backend/models.py  @serine-ch24
 /backend/database.py @serine-ch24
+/frontend/dashboard.html @serine-ch24
+/frontend/css/dashboard.css @serine-ch24
+/frontend/js/dashboard.js @serine-ch24
 
 
 /frontend/map.html                  @bsaracseng24-sys
