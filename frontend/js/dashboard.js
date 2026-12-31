@@ -1,7 +1,7 @@
 
 const API_BASE = "http://127.0.0.1:8000/api";
 
-// Fallback preview data if weather API is unreachable
+// Fallback preview data if weather API is unreachable of offline 
 const PREVIEW_WEATHER = {
   temp: 18.0,
   wind_speed: 14.0,
@@ -10,7 +10,7 @@ const PREVIEW_WEATHER = {
   fishing_score: 82
 };
 
-// Placeholder until Person 4 pushes routers/fish.py
+// Placeholder until work pushes routers/fish.py or when its offline 
 const PREVIEW_FISH = [
   { id: 1, name_en: "European Sardine", abundance_level: "high", best_time_of_day: "morning" },
   { id: 2, name_en: "Gilt-head Bream", abundance_level: "medium", best_time_of_day: "afternoon" },
@@ -52,14 +52,14 @@ function weatherCodeToText(code) {
   return "Calm";
 }
 
-// Simple fishing score estimate from live wind speed (until Person 3's marine router is ready)
+// Simple fishing score estimate from live wind speed for when its offline
 function scoreFromWind(windSpeed) {
   if (windSpeed <= 18) return 85;
   if (windSpeed <= 30) return 55;
   return 25;
 }
 
-// 1. Locations (Person 1) - LIVE from MySQL
+// 1. Locations - LIVE from MySQL
 async function fetchLocation(search, zoneId) {
   // Case A: Opened from the Map (?zone_id=...)
   if (zoneId) {
@@ -115,7 +115,7 @@ async function fetchLocation(search, zoneId) {
   };
 }
 
-// 2. Weather (Person 2) - LIVE from Open-Meteo via FastAPI!
+// 2. Weather -LIVE from Open-Meteo via FastAPI!
 async function fetchWeather(lat, lon) {
   if (lat == null || lon == null) return PREVIEW_WEATHER;
 
@@ -139,7 +139,7 @@ async function fetchWeather(lat, lon) {
   }
 }
 
-// 3. Fish (Person 4) - Swap body with fetch() when ready
+// 3. Fish - Swap body with fetch() when ready
 async function fetchFish(zoneId) {
   if (!zoneId) return PREVIEW_FISH;
 
@@ -162,6 +162,24 @@ async function fetchFish(zoneId) {
     return PREVIEW_FISH;
   }
 }
+
+
+// 3. Marine- LIVE wave height, sea state & fishing score
+async function fetchMarine(zoneId) {
+  if (!zoneId) return null;
+
+  try {
+    const res = await fetch(`${API_BASE}/marine/${zoneId}`);
+    if (!res.ok) return null;
+    return await res.json();
+  } catch (err) {
+    console.warn("Marine API unavailable, falling back to weather score:", err);
+    return null;
+  }
+}
+
+// heart core of the dashboared
+
 async function loadDashboard() {
   const params = new URLSearchParams(window.location.search);
   const search = params.get("search");
@@ -189,35 +207,51 @@ async function loadDashboard() {
     document.getElementById("zone-subtitle").textContent = "Could not reach backend.";
   }
 
-  const [weather, fishList] = await Promise.all([
+  
+
+const [weather, marine, fishList] = await Promise.all([
     fetchWeather(lat, lon),
+    fetchMarine(activeZoneId),
     fetchFish(activeZoneId)
   ]);
 
-  const status = getFishingStatus(weather.fishing_score);
+
+
+
+
+
+
+  // Prefer live marine score & sea state when available
+  const fishingScore = marine?.fishing_score ?? weather.fishing_score;
+  const seaState = marine?.sea_state ?? weather.sea_state;
+  const windSpeed = marine?.wind_speed ?? weather.wind_speed;
+
+  const status = getFishingStatus(fishingScore);
   const windText = weather.wind_direction
-    ? `${weather.wind_speed} km/h ${weather.wind_direction}`
-    : `${weather.wind_speed} km/h`;
+    ? `${windSpeed} km/h ${weather.wind_direction}`
+    : `${windSpeed} km/h`;
 
   document.getElementById("status-banner").style.background = status.bg;
   document.getElementById("status-title").textContent = status.title;
-  document.getElementById("status-desc").textContent = status.desc;
-  document.getElementById("weather-condition").textContent = weather.sea_state;
+  document.getElementById("status-desc").textContent = marine?.wave_height != null
+    ? `${status.desc} Wave height: ${marine.wave_height} m.`
+    : status.desc;
+  document.getElementById("weather-condition").textContent = seaState;
   document.getElementById("weather-temp").textContent = `${weather.temp}°C`;
   document.getElementById("weather-wind").textContent = windText;
+
+
+
+
 
   document.getElementById("species-list").innerHTML = fishList.length
     ? fishList
         .map(f => `<li><a class="chip" href="fishing.html?fish_id=${f.id}">${f.name_en}</a></li>`)
         .join("")
     : `<li>No fish data available for this zone yet.</li>`;
-  //   document.getElementById("species-list").innerHTML =
-  // (fishList.length
-  //   ? fishList
-  //       .map(f => `<li><a class="chip" href="fishing.html?fish_id=${f.id}">${f.name_en}</a></li>`)
-  //       .join("")
-  //   : `<li>No fish data available for this zone yet.</li>`) +
-  // `<li><a class="chip" href="fishing.html">See all fish →</a></li>`;
+
+
+
 }
 
 loadDashboard();
